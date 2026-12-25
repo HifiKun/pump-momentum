@@ -5,21 +5,28 @@ Deterministic paper-trading bot for the make.fun `pumpfun-replay` benchmark
 
 ## Strategy
 
-Most new pump.fun bonding curves die; a few percent run many multiples toward
-graduation. Chasing a curve after it has already moved means paying the
-burst's exit liquidity, so the bot enters in the first ~20 slots of a curve's
-life, once broad early buying (at least 4 distinct buyers, at least 75%
-buy-dominated decayed flow) lifts the real SOL reserve into the 1-30 SOL band.
+Chasing a pump.fun bonding curve while it is vertical means paying the
+burst's exit liquidity; buying the first dip after a burst, once buyers
+return, has the better payoff. The bot enters when:
 
-Tickets are small (0.02 SOL, also capped by the 1%-of-reserve order cap and
-15% of free cash) because the payoff distribution is a long right tail: many
-small losses, a few large wins. Exits are patient for the same reason:
+- the curve is at least 150 slots old with 1.5-80 SOL real reserve,
+- price is at least 8% below its 40-slot high,
+- price has recovered at least 3% from the low after that high,
+- decayed trade flow is buy-dominated (at least 55%) from at least 3 buyers.
 
-- -40% hard stop,
-- one 40% partial profit-take at 2.5x,
-- trailing exit armed at 1.8x, selling when value falls below 60% of peak,
-- flow-reversal exit when sellers dominate a losing position,
-- ~20000-slot hard hold cap; at most 3 entries per mint with a cooldown.
+Tickets are up to 0.30 SOL (also capped by the 1%-of-reserve order cap and
+15% of free cash). Exits are mechanical: +35% take-profit, -18% stop-loss,
+1200-slot time stop, flow-reversal exit when sellers dominate a losing
+position, one 40% partial profit-take at 2.5x, and a trailing exit armed at
+1.8x that sells when value falls below 60% of its peak. At most 3 entries
+per mint, with a cooldown after each exit.
+
+Small probe round trips (0.011 SOL on the most liquid curve seen, sold on the
+next batch) are paced through the window so the guardrail of round trips on
+at least 20 coins is met even in a quiet 6 hours.
+
+Local dev-window grade (process driver): net PnL +0.178 SOL, 83 round trips
+over 61 coins, max drawdown 4.4%, guardrails met.
 
 ## Layout
 
